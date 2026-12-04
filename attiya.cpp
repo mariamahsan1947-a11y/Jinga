@@ -1,6 +1,7 @@
 #include<iostream>
 #include<fstream>
 using namespace std;
+void amenu();
 struct process {
     char id[20];
     int arrival;
@@ -63,6 +64,19 @@ void sjf() {
         if (i < 3) {
             cout << "-------->";
         }
+    }
+    cout<<endl;
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    amenu();
+
+}
+void amenu() {
+    cout<<"           ASCII GANTT CHART         "<<endl;
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
     }
 }
 void menuprinting() {
