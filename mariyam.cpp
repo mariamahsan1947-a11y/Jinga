@@ -34,6 +34,27 @@ int FCFS() {
             cout<<"There is an ideal time period of "<<abs(sum)<<" seconds between "<<p[i].id<<" and "<<p[i+1].id<<endl;
         }
     }
+    int currentTime = 0;
+    for (int i = 0; i < 4; i++) {
+        if (currentTime < FCFSscheduler[i].arrival) {
+            cout << "| IDLE ";
+            currentTime = FCFSscheduler[i].arrival;
+        }
+        cout << "| " << FCFSscheduler[i].id << " ";
+        currentTime = currentTime + FCFSscheduler[i].burst;
+    }
+    cout << "|" << endl;
+    currentTime = 0;
+    cout << currentTime;
+    for (int i = 0; i < 4; i++) {
+        if (currentTime < FCFSscheduler[i].arrival) {
+            currentTime = FCFSscheduler[i].arrival;
+            cout << "      " << currentTime;
+        }
+        currentTime = currentTime + FCFSscheduler[i].burst;
+        cout << "      " << currentTime;
+    }
+    cout << endl;
 }
 
 void fileprocessing(){
