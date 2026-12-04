@@ -41,24 +41,50 @@ void sjf() {
         cout<<"=";
     }
     cout<<endl;
+    for (int i = 0; i <=3; i++) {
+
+        int min = i;
+
+        for (int j = i + 1; j < 4; j++) {
+
+            if (p[j].burst < p[min].burst) {
+                min = j;
+            }
+        }
+        process temp = p[i];
+        p[i] = p[min];
+        p[min] = temp;
+
+    }
+    cout<<"EXECUTION ORDER: "<<endl;
+    for (int i = 0; i < 4; i++) {
+        cout << p[i].id;
+
+        if (i < 3) {
+            cout << "-------->";
+        }
+    }
+}
+void menuprinting() {
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    cout<<"          CPU SCHEDULAR STIMULATOR           "<<endl;
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    cout<<"               MAIN MENU                \n";
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
 
 }
  int main() {
     fileprocessing();
-     for (int i = 0; i<50; i++) {
-         cout<<"=";
-     }
-     cout<<endl;
-     cout<<"          CPU SCHEDULAR STIMULATOR           "<<endl;
-     for (int i = 0; i<50; i++) {
-         cout<<"=";
-     }
-     cout<<endl;
-     cout<<"               MAIN MENU                \n";
-     for (int i = 0; i<50; i++) {
-         cout<<"=";
-     }
-     cout<<endl;
+     menuprinting();
      cout<<"1. FCFS"<<endl;
      cout<<"2. SJS"<<endl;
      cout<<"3. Exit"<<endl;
