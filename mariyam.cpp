@@ -1,5 +1,6 @@
 #include<iostream>
 #include<fstream>
+#include <cstdlib>
 using namespace std;
 struct process {
     char id[20];
@@ -8,6 +9,33 @@ struct process {
     int priority;
 };
 process p[4];
+int FCFS() {
+    int sum;
+    process FCFSscheduler[4];
+    for (int i = 0; i < 4; i++) {
+        int smallest = i;
+        for (int j = i + 1; j < 4; j++) {
+            if (p[j].arrival < p[smallest].arrival) {
+                smallest = j;
+            }
+        }
+        FCFSscheduler[i] = p[smallest];
+        process temp = p[smallest];
+        p[smallest] = p[i];
+        p[i] = temp;
+    }
+    for(int i=0;i<3;i++) {
+        cout<<FCFSscheduler[i].id<<"----->";
+    }
+    cout<<FCFSscheduler[3].id<<endl;
+    for(int i=0;i<3;i++) {
+        if ((p[i].arrival!=(p[i+1].arrival)+1 && p[i].arrival!=(p[i+1].arrival)-1 )) {
+            sum=p[i].arrival-p[i+1].arrival;
+            cout<<"There is an ideal time period of "<<abs(sum)<<" seconds between "<<p[i].id<<" and "<<p[i+1].id<<endl;
+        }
+    }
+}
+
 void fileprocessing(){
 ifstream fin("process.txt");
     if(!fin.is_open()) {
@@ -24,17 +52,17 @@ ifstream fin("process.txt");
           fin>>p[count].arrival;
           fin>>p[count].burst;
           fin>>p[count].priority;
-          cout<<p[count].id<<endl;
-          cout<<p[count].arrival<<endl;
-          cout<<p[count].burst<<endl;
-          cout<<p[count].priority<<endl;
           count++;
+
         }
+        cout<<"File processing"<<endl;
     }
     fin.close();
 }
 int main() {
     fileprocessing();
+    FCFS();
+
 
 
 
