@@ -1,7 +1,9 @@
 #include<iostream>
 #include<fstream>
+#include<string>
 using namespace std;
 int FCFS();
+void table();
 void amenu();
 void ganttchart();
 struct process {
@@ -33,6 +35,36 @@ void fileprocessing(){
         }
     }
     fin.close();
+}
+void table() {
+    cout<<"ID"<<"     "<<"ARRIVAL"<<"     "<<"BURST"<<"     "<<"START"<<"     "<<"END"<<"     "<<"TURNAROUND"<<"     "<<"WAITING"<<"     "<<"RESPONSE"<<endl;
+    for (int i =0;i<90;i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+int time= 0;
+
+    for (int i = 0; i < 4; i++) {
+        if (p[i].arrival > time) {
+            time = p[i].arrival;
+        }
+
+        int start = time;
+        time = time + p[i].burst;
+        int end = time;
+        int turnaround = end - p[i].arrival;
+        int waiting = turnaround - p[i].burst;
+        int response = start - p[i].arrival;
+
+        cout << p[i].id << "\t"
+             << p[i].arrival << "\t\t"
+             << p[i].burst<< "\t"
+             << start << "\t"
+             << end << "\t"
+             << turnaround << "\t\t"
+             << waiting << "\t\t"
+             << response << endl;
+    }
 }
 int FCFS() {
     int sum;
@@ -100,20 +132,22 @@ void sjf() {
         currentTime = currentTime + p[i].burst;
     }
 
-        cout << "EXECUTION ORDER:" << endl;
+    cout << "EXECUTION ORDER:" << endl;
 
-        for (int i = 0; i < 4; i++) {
-            cout << p[i].id;
+    for (int i = 0; i < 4; i++) {
+        cout << p[i].id;
 
-            if (i < 3) {
-                cout << "-------->";
-            }
+        if (i < 3) {
+            cout << "-------->";
         }
-        cout << endl;
+    }
+    cout << endl;
 
     amenu();
     ganttchart();
-    }
+    table();
+    cout<<"Shortest job first algorithm completed successfully!"<<endl;
+}
 void amenu() {
     for (int i = 0; i<50; i++) {
         cout<<"=";
@@ -160,6 +194,10 @@ void ganttchart() {
         cout << "\t" << time;
     }
     cout << endl;
+    for (int i=0; i<90; i++) {
+        cout<<"=";
+    }
+cout<<endl;
 }
  int main(){
     fileprocessing();
@@ -186,8 +224,16 @@ void ganttchart() {
          }
          case 2: {
             sjf();
+             break;
          }
-
+         case 3: {
+             cout<<"The program has been sucessfully exited!!"<<endl;
+             break;
+         }
+         default: {
+             cout<<"Invalid choice!"<<endl;
+         }
      }
+    return 0 ;
 
  }
