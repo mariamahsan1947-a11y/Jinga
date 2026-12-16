@@ -289,7 +289,9 @@ cout<<endl;
      menuprinting();
      cout<<"1. FCFS"<<endl;
      cout<<"2. SJS"<<endl;
-     cout<<"3. Exit"<<endl;
+     cout<<"3. SRTF"<<endl;
+     cout<<"4. Exit"<<endl;
+
      int choice;
     cout<<"Enter your choice: ";
     cin>>choice;
@@ -312,8 +314,11 @@ cout<<endl;
              break;
          }
          case 3: {
-             cout<<"The program has been sucessfully exited!!"<<endl;
+            srtf();
              break;
+         }
+         case 4: {
+             cout<<"The program has been sucessfully exited!!"<<endl;
          }
          default: {
              cout<<"Invalid choice!"<<endl;
