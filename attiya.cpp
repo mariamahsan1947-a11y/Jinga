@@ -1,6 +1,7 @@
 #include<iostream>
 #include<fstream>
 #include<string>
+#include<cstring>
 using namespace std;
 int FCFS();
 void table();
@@ -148,6 +149,7 @@ void sjf() {
     table();
     cout<<"Shortest job first algorithm completed successfully!"<<endl;
 }
+
 void amenu() {
     for (int i = 0; i<50; i++) {
         cout<<"=";
@@ -160,6 +162,90 @@ void amenu() {
     cout<<endl;
 }
 
+void srtf() {
+    int remaining[4], start[4], finish[4];
+    int blockProc[100], bStart[100], bEnd[100];
+    int bc = 0, done = 0, time = 0;
+
+    for (int i = 0; i < 4; i++) {
+        remaining[i] = p[i].burst;
+        start[i] = -1;
+        finish[i] = 0;
+    }
+
+    while (done < 4) {
+        int best = -1;
+        for (int i = 0; i < 4; i++) {
+            if (remaining[i] > 0 && p[i].arrival <= time) {
+                if (best == -1 || remaining[i] < remaining[best]) {
+                    best = i;
+                } else if (remaining[i] == remaining[best]) {
+
+                    if (p[i].arrival < p[best].arrival) {
+                        best = i;
+                    } else if (p[i].arrival == p[best].arrival && strcmp(p[i].id, p[best].id) < 0) {
+                        best = i;
+                    }
+                }
+            }
+        }
+
+        if (best == -1) {
+            int next = -1;
+            for (int i = 0; i < 4; i++) {
+                if (remaining[i] > 0 && (next == -1 || p[i].arrival < next)) {
+                    next = p[i].arrival;
+                }
+            }
+            blockProc[bc] = -1;
+            bStart[bc] = time;
+            bEnd[bc] = next;
+            bc++;
+            time = next;
+        } else {
+            if (start[best] == -1) {
+                start[best] = time;
+            }
+            if (bc > 0 && blockProc[bc - 1] == best && bEnd[bc - 1] == time) {
+                bEnd[bc - 1] = time + 1;
+            } else {
+                blockProc[bc] = best;
+                bStart[bc] = time;
+                bEnd[bc] = time + 1;
+                bc++;
+            }
+            remaining[best]--;
+            time++;
+            if (remaining[best] == 0) {
+                finish[best] = time;
+                done++;
+            }
+        }
+    }
+
+
+    cout << "ASCII GANTT CHART" << endl;
+    for (int i = 0; i < bc; i++) {
+        if (blockProc[i] == -1) cout << "| IDLE\t";
+        else cout << "| " << p[blockProc[i]].id << "\t";
+    }
+    cout << "|" << endl;
+    for (int i = 0; i < bc; i++) {
+        cout << bStart[i] << "\t";
+    }
+    cout << bEnd[bc - 1] << endl << endl;
+
+
+    cout << "ID\tARRIVAL\tBURST\tSTART\tEND\tTURNAROUND\tWAITING\tRESPONSE" << endl;
+    for (int i = 0; i < 4; i++) {
+        int turnaround = finish[i] - p[i].arrival;
+        int waiting = turnaround - p[i].burst;
+        int response = start[i] - p[i].arrival;
+        cout << p[i].id << "\t" << p[i].arrival << "\t" << p[i].burst << "\t"
+             << start[i] << "\t" << finish[i] << "\t" << turnaround << "\t\t"
+             << waiting << "\t" << response << endl;
+    }
+}
 void menuprinting() {
     for (int i = 0; i<50; i++) {
         cout<<"=";
@@ -204,7 +290,9 @@ cout<<endl;
      menuprinting();
      cout<<"1. FCFS"<<endl;
      cout<<"2. SJS"<<endl;
-     cout<<"3. Exit"<<endl;
+     cout<<"3. SRTF"<<endl;
+     cout<<"4. Exit"<<endl;
+
      int choice;
     cout<<"Enter your choice: ";
     cin>>choice;
@@ -227,8 +315,11 @@ cout<<endl;
              break;
          }
          case 3: {
-             cout<<"The program has been sucessfully exited!!"<<endl;
+            srtf();
              break;
+         }
+         case 4: {
+             cout<<"The program has been sucessfully exited!!"<<endl;
          }
          default: {
              cout<<"Invalid choice!"<<endl;
