@@ -1,4 +1,5 @@
 #include<iostream>
+#include<iomanip>
 #include<fstream>
 #include<string>
 using namespace std;
@@ -48,7 +49,10 @@ void table() {
         cout<<"=";
     }
     cout<<endl;
-int time= 0;
+    int time= 0;
+    int totalTurnaround = 0;
+    int totalWaiting = 0;
+    int totalResponse = 0;
 
     for (int i = 0; i < 4; i++) {
         if (p[i].arrival > time) {
@@ -70,7 +74,18 @@ int time= 0;
              << turnaround << "\t\t"
              << waiting << "\t\t"
              << response << endl;
+        totalTurnaround = totalTurnaround + turnaround;
+        totalWaiting = totalWaiting + waiting;
+        totalResponse = totalResponse + response;
+
     }
+    cout<<endl;
+    cout << fixed << setprecision(2);
+
+    cout << "Average Turnaround Time: " << (double)totalTurnaround / 4 << endl;
+    cout << "Average Waiting Time: " << (double)totalWaiting / 4 << endl;
+    cout << "Average Response Time: " << (double)totalResponse / 4 << endl;
+
 }
 int FCFS() {
     int sum;
