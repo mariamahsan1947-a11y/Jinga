@@ -161,6 +161,7 @@ void amenu() {
     }
     cout<<endl;
 }
+
 void srtf() {
     int remaining[4], start[4], finish[4];
     int blockProc[100], bStart[100], bEnd[100];
