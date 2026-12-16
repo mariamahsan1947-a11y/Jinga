@@ -1,14 +1,77 @@
 #include<iostream>
 #include<fstream>
-#include <cstdlib>
+#include<string>
 using namespace std;
+int FCFS();
+void table();
+void amenu();
+void ganttchart();
 struct process {
     char id[20];
     int arrival;
     int burst;
     int priority;
+    int remaining;
+    int start;
+    int finish;
+    int waiting;
+    int turnaround;
+    int response;
 };
 process p[4];
+void fileprocessing(){
+    ifstream fin("process.txt");
+    if(!fin.is_open()) {
+        cout<<"Error opening file"<<endl;
+    }
+    else {
+        cout<<"file opened"<<endl;
+        int count=0;
+        while(count<4 && fin>>p[count].id) {
+            if (p[count].id[0] =='#') {
+                fin.ignore(1000,'\n');
+                continue;
+            }
+            fin>>p[count].arrival;
+            fin>>p[count].burst;
+            fin>>p[count].priority;
+
+            count++ ;
+
+        }
+    }
+    fin.close();
+}
+void table() {
+    cout<<"ID"<<"     "<<"ARRIVAL"<<"     "<<"BURST"<<"     "<<"START"<<"     "<<"END"<<"     "<<"TURNAROUND"<<"     "<<"WAITING"<<"     "<<"RESPONSE"<<endl;
+    for (int i =0;i<90;i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+int time= 0;
+
+    for (int i = 0; i < 4; i++) {
+        if (p[i].arrival > time) {
+            time = p[i].arrival;
+        }
+
+        int start = time;
+        time = time + p[i].burst;
+        int end = time;
+        int turnaround = end - p[i].arrival;
+        int waiting = turnaround - p[i].burst;
+        int response = start - p[i].arrival;
+
+        cout << p[i].id << "\t"
+             << p[i].arrival << "\t\t"
+             << p[i].burst<< "\t"
+             << start << "\t"
+             << end << "\t"
+             << turnaround << "\t\t"
+             << waiting << "\t\t"
+             << response << endl;
+    }
+}
 int FCFS() {
     int sum;
     process FCFSscheduler[4];
@@ -56,36 +119,213 @@ int FCFS() {
     }
     cout << endl;
 }
-
-void fileprocessing(){
-ifstream fin("process.txt");
-    if(!fin.is_open()) {
-        cout<<"Error opening file"<<endl;
+void sjf() {
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
     }
-    else {
-        cout<<"file opened"<<endl;
-        int count=0;
-    while(count<4 && fin>>p[count].id) {
-            if (p[count].id[0] =='#') {
-                fin.ignore(1000,'\n');
-                continue;
+    cout<<endl;
+    cout<<"                   SJF                              \n";
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    int currentTime = 0;
+
+    for (int i = 0; i < 4; i++) {
+        int min = -1;
+
+        for (int j = i; j < 4; j++) {
+            if (p[j].arrival <= currentTime) {
+                if (min == -1 || p[j].burst < p[min].burst) {
+                    min = j;
+                }
             }
-          fin>>p[count].arrival;
-          fin>>p[count].burst;
-          fin>>p[count].priority;
-          count++;
-
         }
-        cout<<"File processing"<<endl;
+
+        if (min == -1) {
+            min = i;
+            for (int j = i + 1; j < 4; j++) {
+                if (p[j].arrival < p[min].arrival) {
+                    min = j;
+                }
+            }
+            currentTime = p[min].arrival;
+        }
+
+        process temp = p[i];
+        p[i] = p[min];
+        p[min] = temp;
+
+        currentTime = currentTime + p[i].burst;
     }
-    fin.close();
+
+    cout << "EXECUTION ORDER:" << endl;
+
+    for (int i = 0; i < 4; i++) {
+        cout << p[i].id;
+
+        if (i < 3) {
+            cout << "-------->";
+        }
+    }
+    cout << endl;
+
+    amenu();
+    ganttchart();
+    table();
+    cout<<"Shortest job first algorithm completed successfully!"<<endl;
 }
-int main() {
+void priority()
+{
+    int currentTime = 0;
+    int selected;
+
+    for (int i = 0; i < 4; i++)
+    {
+        selected = -1;
+
+        for (int j = i; j < 4; j++)
+        {
+            if (p[j].arrival <= currentTime)
+            {
+                if (selected == -1)
+                {
+                    selected = j;
+                }
+                else if (p[j].priority < p[selected].priority)
+                {
+                    selected = j;
+                }
+                else if (p[j].priority == p[selected].priority &&
+                         p[j].arrival < p[selected].arrival)
+                {
+                    selected = j;
+                }
+            }
+        }
+        if (selected == -1)
+        {
+            selected = i;
+
+            for (int j = i + 1; j < 4; j++)
+            {
+                if (p[j].arrival < p[selected].arrival)
+                {
+                    selected = j;
+                }
+            }
+
+            currentTime = p[selected].arrival;
+        }
+        process temp;
+
+        temp = p[i];
+        p[i] = p[selected];
+        p[selected] = temp;
+        if (currentTime < p[i].arrival)
+        {
+            currentTime = p[i].arrival;
+        }
+
+        currentTime = currentTime + p[i].burst;
+    }
+
+    amenu();
+    ganttchart();
+    table();
+}
+
+void amenu() {
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    cout<<"           ASCII GANTT CHART        "<<endl;
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+}
+
+void menuprinting() {
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    cout<<"          CPU SCHEDULAR STIMULATOR           "<<endl;
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+    cout<<"               MAIN MENU                \n";
+    for (int i = 0; i<50; i++) {
+        cout<<"=";
+    }
+    cout<<endl;
+
+}
+void ganttchart() {
+    cout<<"+-------+-------+-------+-------+"<<endl;
+    for (int i = 0; i<1; i++) {
+        cout << "| " << p[0].id << "\t| " << p[1].id << "\t| " << p[2].id << "\t| " << p[3].id << "\t|" << endl;
+    }
+    cout<<"+-------+-------+-------+-------+"<<endl;
+    int time = p[0].arrival;
+    cout << time;
+
+    for (int i = 0; i < 4; i++) {
+        if (p[i].arrival > time) {
+            time = p[i].arrival;
+        }
+        time = time + p[i].burst;
+        cout << "\t" << time;
+    }
+    cout << endl;
+    for (int i=0; i<90; i++) {
+        cout<<"=";
+    }
+cout<<endl;
+}
+ int main(){
     fileprocessing();
-    FCFS();
+     menuprinting();
+     cout<<"1. FCFS"<<endl;
+     cout<<"2. SJS"<<endl;
+     cout<<"3. Priority"<<endl;
+     cout<<"4. Exit"<<endl;
+     int choice;
+    cout<<"Enter your choice: ";
+    cin>>choice;
+     switch (choice) {
+         case 1:{
+             for (int i = 0; i<50; i++) {
+                 cout<<"=";
+             }
+             cout<<endl;
+             cout<<"                 [FCFS]                "<<endl;
+             for (int i = 0; i<50; i++) {
+                 cout<<"=";
+             }
+             cout<<endl;
+             FCFS();
+             break;
+         }
+         case 2: {
+             sjf();
+             break;
+         }
+         case 3: {
+             priority();
+             break;
+             case 4: {
+                 cout<<"The program has been sucessfully exited!!"<<endl;
+                 break;
+             }
+             default: {
+                 cout<<"Invalid choice!"<<endl;
+             }
+         }
+         return 0 ;
+     }
 
-
-
-
-
-}
+ }
