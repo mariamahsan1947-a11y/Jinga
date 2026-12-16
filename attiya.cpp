@@ -1,6 +1,7 @@
 #include<iostream>
 #include<fstream>
 #include<string>
+#include<cstring>
 using namespace std;
 int FCFS();
 void table();
@@ -148,6 +149,16 @@ void sjf() {
     table();
     cout<<"Shortest job first algorithm completed successfully!"<<endl;
 }
+void srtf() {
+    int remaining[4], start[4], finish[4];
+    int blockProc[100], bStart[100], bEnd[100];   // blockProc = -1 means IDLE
+    int bc = 0, done = 0, time = 0;
+
+    for (int i = 0; i < 4; i++) {
+        remaining[i] = p[i].burst;
+        start[i] = -1;
+        finish[i] = 0;
+    }
 void amenu() {
     for (int i = 0; i<50; i++) {
         cout<<"=";
