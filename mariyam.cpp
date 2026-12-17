@@ -25,29 +25,41 @@ struct process {
 };
 process p[4];
 double avgWaiting;
-void fileprocessing(){
+
+void fileprocessing() {
     ifstream fin("process.txt");
-    if(!fin.is_open()) {
-        cout<<"Error opening file"<<endl;
+    if (!fin.is_open()) {
+        cout << "Error opening file" << endl;
+        return;
     }
     else {
-        cout<<"file opened"<<endl;
-        int count=0;
-        while(count<4 && fin>>p[count].id) {
-            if (p[count].id[0] =='#') {
-                fin.ignore(1000,'\n');
+        cout << "File opened" << endl;
+        int count = 0;
+        while (count < 4 && fin >> p[count].id) {
+            if (p[count].id[0] == '#') {
+                fin.ignore(1000, '\n');
                 continue;
             }
-            fin>>p[count].arrival;
-            fin>>p[count].burst;
-            fin>>p[count].priority;
-
-            count++ ;
-
+            if (!(fin >> p[count].arrival >> p[count].burst >> p[count].priority)) {
+                cout << "Invalid data in file" << endl;
+                break;
+            }
+            if (p[count].arrival < 0 || p[count].burst <= 0) {
+                cout << "Invalid arrival or burst time" << endl;
+                continue;
+            }
+            p[count].remaining = p[count].burst;
+            p[count].start = -1;
+            p[count].finish = 0;
+            p[count].waiting = 0;
+            p[count].turnaround = 0;
+            p[count].response = 0;
+            count++;
         }
     }
     fin.close();
 }
+
 void comparison() {
         process original[4];
 
@@ -184,6 +196,7 @@ void table() {
         totalWaiting += p[i].waiting;
         totalResponse += p[i].response;
     }
+    cout<<endl;
     avgWaiting = (double)totalWaiting / 4;
     cout << "Average Waiting Time: " << avgWaiting << endl;
     cout << endl;
