@@ -128,53 +128,69 @@ void comparison() {
             p[i] = original[i];
         }
     }
-
+void reset() {
+    for (int i = 0; i < 4; i++) {
+        p[i].remaining = p[i].burst;
+        p[i].start = -1;
+        p[i].finish = 0;
+        p[i].waiting = 0;
+        p[i].turnaround = 0;
+        p[i].response = 0;
+    }
+}
 
 void table() {
-    cout<<"ID"<<"     "<<"ARRIVAL"<<"     "<<"BURST"<<"     "<<"START"<<"     "<<"END"<<"     "<<"TURNAROUND"<<"     "<<"WAITING"<<"     "<<"RESPONSE"<<endl;
-    for (int i =0;i<90;i++) {
-        cout<<"=";
+    cout << "ID\tARRIVAL\tBURST\tSTART\tEND\tTURNAROUND\tWAITING\tRESPONSE" << endl;
+
+    for (int i = 0; i < 90; i++) {
+        cout << "=";
     }
-    cout<<endl;
-    int time= 0;
+
+    cout << endl;
+
+    int time = 0;
     int totalTurnaround = 0;
     int totalWaiting = 0;
     int totalResponse = 0;
 
     for (int i = 0; i < 4; i++) {
+
         if (p[i].arrival > time) {
             time = p[i].arrival;
         }
 
-        int start = time;
+        p[i].start = time;
+
         time = time + p[i].burst;
-        int end = time;
-        int turnaround = end - p[i].arrival;
-        int waiting = turnaround - p[i].burst;
-        int response = start - p[i].arrival;
+
+        p[i].finish = time;
+
+        p[i].turnaround = p[i].finish - p[i].arrival;
+
+        p[i].waiting = p[i].turnaround - p[i].burst;
+
+        p[i].response = p[i].start - p[i].arrival;
 
         cout << p[i].id << "\t"
-             << p[i].arrival << "\t\t"
-             << p[i].burst<< "\t"
-             << start << "\t"
-             << end << "\t"
-             << turnaround << "\t\t"
-             << waiting << "\t\t"
-             << response << endl;
-        totalTurnaround = totalTurnaround + turnaround;
-        totalWaiting = totalWaiting + waiting;
-        totalResponse = totalResponse + response;
+             << p[i].arrival << "\t"
+             << p[i].burst << "\t"
+             << p[i].start << "\t"
+             << p[i].finish << "\t"
+             << p[i].turnaround << "\t\t"
+             << p[i].waiting << "\t"
+             << p[i].response << endl;
 
+        totalTurnaround += p[i].turnaround;
+        totalWaiting += p[i].waiting;
+        totalResponse += p[i].response;
     }
-    cout<<endl;
     avgWaiting = (double)totalWaiting / 4;
+    cout << "Average Waiting Time: " << avgWaiting << endl;
+    cout << endl;
     cout << fixed << setprecision(2);
-
     cout << "Average Turnaround Time: " << (double)totalTurnaround / 4 << endl;
     cout << "Average Waiting Time: " << (double)totalWaiting / 4 << endl;
     cout << "Average Response Time: " << (double)totalResponse / 4 << endl;
-    cout << "Average Waiting Time: " << avgWaiting << endl;
-
 }
 void FCFS() {
     int sum;
@@ -339,28 +355,34 @@ void priority()
     ganttchart();
     table();
 }
+
 void srtf() {
-    int remaining[4], start[4], finish[4];
     int blockProc[100], bStart[100], bEnd[100];
     int bc = 0, done = 0, time = 0;
 
     for (int i = 0; i < 4; i++) {
-        remaining[i] = p[i].burst;
-        start[i] = -1;
-        finish[i] = 0;
+        p[i].remaining = p[i].burst;
+        p[i].start = -1;
+        p[i].finish = 0;
+        p[i].waiting = 0;
+        p[i].turnaround = 0;
+        p[i].response = 0;
     }
 
     while (done < 4) {
         int best = -1;
+
         for (int i = 0; i < 4; i++) {
-            if (remaining[i] > 0 && p[i].arrival <= time) {
-                if (best == -1 || remaining[i] < remaining[best]) {
+            if (p[i].remaining > 0 && p[i].arrival <= time) {
+                if (best == -1 || p[i].remaining < p[best].remaining) {
                     best = i;
-                } else if (remaining[i] == remaining[best]) {
+                }
+                else if (p[i].remaining == p[best].remaining) {
 
                     if (p[i].arrival < p[best].arrival) {
                         best = i;
-                    } else if (p[i].arrival == p[best].arrival && strcmp(p[i].id, p[best].id) < 0) {
+                    }
+                    else if (p[i].arrival == p[best].arrival && strcmp(p[i].id, p[best].id) < 0) {
                         best = i;
                     }
                 }
@@ -369,71 +391,94 @@ void srtf() {
 
         if (best == -1) {
             int next = -1;
+
             for (int i = 0; i < 4; i++) {
-                if (remaining[i] > 0 && (next == -1 || p[i].arrival < next)) {
+                if (p[i].remaining > 0 && (next == -1 || p[i].arrival < next)) {
                     next = p[i].arrival;
                 }
             }
+
             blockProc[bc] = -1;
             bStart[bc] = time;
             bEnd[bc] = next;
             bc++;
             time = next;
-        } else {
-            if (start[best] == -1) {
-                start[best] = time;
+        }
+        else {
+            if (p[best].start == -1) {
+                p[best].start = time;
             }
+
             if (bc > 0 && blockProc[bc - 1] == best && bEnd[bc - 1] == time) {
                 bEnd[bc - 1] = time + 1;
-            } else {
+            }
+            else {
                 blockProc[bc] = best;
                 bStart[bc] = time;
                 bEnd[bc] = time + 1;
                 bc++;
             }
-            remaining[best]--;
+
+            p[best].remaining--;
             time++;
-            if (remaining[best] == 0) {
-                finish[best] = time;
+
+            if (p[best].remaining == 0) {
+                p[best].finish = time;
+
+                p[best].turnaround = p[best].finish - p[best].arrival;
+                p[best].waiting = p[best].turnaround - p[best].burst;
+                p[best].response = p[best].start - p[best].arrival;
+
                 done++;
             }
         }
     }
+
     cout << "ASCII GANTT CHART" << endl;
+
     for (int i = 0; i < bc; i++) {
-        if (blockProc[i] == -1) cout << "| IDLE\t";
-        else cout << "| " << p[blockProc[i]].id << "\t";
+        if (blockProc[i] == -1)
+            cout << "| IDLE\t";
+        else
+            cout << "| " << p[blockProc[i]].id << "\t";
     }
+
     cout << "|" << endl;
+
     for (int i = 0; i < bc; i++) {
         cout << bStart[i] << "\t";
     }
+
     cout << bEnd[bc - 1] << endl << endl;
 
     cout << "ID\tARRIVAL\tBURST\tSTART\tEND\tTURNAROUND\tWAITING\tRESPONSE" << endl;
+
     int totalTurnaround = 0;
     int totalWaiting = 0;
     int totalResponse = 0;
+
     for (int i = 0; i < 4; i++) {
-        int turnaround = finish[i] - p[i].arrival;
-        int waiting = turnaround - p[i].burst;
-        int response = start[i] - p[i].arrival;
+
         cout << p[i].id << "\t" << p[i].arrival << "\t" << p[i].burst << "\t"
-             << start[i] << "\t" << finish[i] << "\t" << turnaround << "\t\t"
-             << waiting << "\t" << response << endl;
-        totalTurnaround = totalTurnaround + turnaround;
-        totalWaiting = totalWaiting + waiting;
-        totalResponse = totalResponse + response;
+             << p[i].start << "\t" << p[i].finish << "\t" << p[i].turnaround << "\t\t"
+             << p[i].waiting << "\t" << p[i].response << endl;
+
+        totalTurnaround = totalTurnaround + p[i].turnaround;
+        totalWaiting = totalWaiting + p[i].waiting;
+        totalResponse = totalResponse + p[i].response;
     }
+
     avgWaiting = (double)totalWaiting / 4;
+
     cout << endl;
     cout << fixed << setprecision(2);
+
     cout << "Average Turnaround Time: " << (double)totalTurnaround / 4 << endl;
     cout << "Average Waiting Time: " << (double)totalWaiting / 4 << endl;
     cout << "Average Response Time: " << (double)totalResponse / 4 << endl;
     cout << "Average Waiting Time: " << avgWaiting << endl;
-
 }
+
 
 void amenu() {
     for (int i = 0; i<50; i++) {
@@ -509,19 +554,27 @@ cout<<endl;
                  cout<<"=";
              }
              cout<<endl;
+              reset();
              FCFS();
+              reset();
              break;
          }
           case 2: {
+              reset();
              sjf();
+              reset();
              break;
          }
           case 3: {
+              reset();
              priority();
+              reset();
              break;
           }
              case 4: {
+                 reset();
                  srtf();
+                 reset();
                  break;
              }
          case 5: {
